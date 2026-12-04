@@ -187,5 +187,21 @@ namespace FlightLib
                 Console.WriteLine("Ha llegado al destino");
             Console.WriteLine("******************************");
         }
+
+        //per fer el boto de desfer, no puc fer directament un push de una llista. Primer clono
+        public FlightPlan Clonar()
+        {
+            FlightPlan copia = new FlightPlan(
+                this.id,
+                this.company,
+                this.initialPosition.GetX(),
+                this.initialPosition.GetY(),
+                this.finalPosition.GetX(),
+                this.finalPosition.GetY(),
+                this.velocidad
+            );
+            copia.SetCurrentPosition(new Position(this.currentPosition.GetX(), this.currentPosition.GetY()));
+            return copia;
+        }
     }
 }

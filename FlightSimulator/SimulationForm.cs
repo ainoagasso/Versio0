@@ -16,7 +16,7 @@ namespace FlightSimulator
         private double tiempoCiclo;
 
         // crear una pila, on cada element es una llista de la posició i velocitat de tots els avions (ara mateix està buida)
-        private Stack<List<(Position pos, double vel)>> historialEstados = new Stack<List<(Position pos, double vel)>>();
+        private Stack<FlightPlanList> historialEstados = new Stack<FlightPlanList>();
 
         int estado = 0; // 0 = parado, 1 = en ejecución
         private double distanciaSeguridad;
@@ -90,6 +90,11 @@ namespace FlightSimulator
 
         private void Mover_Click(object sender, EventArgs e)
         {
+            if (listaVuelos.TodosHanLlegado())
+            {
+                MessageBox.Show("Tots els vols han arribat a la seva destinació");
+                return;
+            }
             GuardarEstadoActual();
             listaVuelos.Move(tiempoCiclo);
             ColocarAviones();
@@ -179,9 +184,14 @@ namespace FlightSimulator
 
         private void auto_Click(object sender, EventArgs e)
         {
-            GuardarEstadoActual();
+            
             if (estado == 0)
             {
+                if (listaVuelos.TodosHanLlegado())
+                {
+                    MessageBox.Show("Tots els vols han arribat a la seva destinació");
+                    return;
+                }
                 timer1.Start();
                 estado = 1;
                 auto.Text = "Parar";
@@ -202,6 +212,8 @@ namespace FlightSimulator
             if (listaVuelos.TodosHanLlegado())
             {
                 timer1.Stop();
+                estado = 0;
+                auto.Text = "Automático";
                 MessageBox.Show("Tots els vols han arribat a la seva destinació.");
             }
             else
@@ -233,7 +245,6 @@ namespace FlightSimulator
             }
         }
         
-
         private void Reset_Click(object sender, EventArgs e)
         {
             timer1.Stop();
@@ -251,7 +262,7 @@ namespace FlightSimulator
 
         private void HeadingAvio(PictureBox pb, FlightPlan vuelo, Image originalImg)
         {
-            if (pb.Image == null || vuelo == null || originalImg == null) return;
+            if (pb == null || vuelo == null || originalImg == null) return;
             //és la imatge original de l'avió que hi ha al PictureBox
 
             //Calculo la direcció de l'avió a partir de la posició inicial i final
@@ -262,7 +273,7 @@ namespace FlightSimulator
             //Calculo l'angle de rotació a partir de la direcció
             double heading = Math.Atan2(dy, dx) * (180 / Math.PI)+90; //el 180/Math.PI és per convertir de radians a graus
 
-            Image imagenRotada = RotarAvio(originalImg, (float)heading);
+            Image imagenRotada = RotarAvio(originalImg, (float)heading, pb.Width, pb.Height);
 
 
             if (pb.Image != null && pb.Image != originalImg)
@@ -270,26 +281,25 @@ namespace FlightSimulator
                 pb.Image.Dispose(); //destrueix imatge antiga
             }
 
+            pb.SizeMode = PictureBoxSizeMode.Normal; //perquè no es deformi la imatge quan la girem
             pb.Image = imagenRotada;
-
-
-
         }
 
-        private Image RotarAvio(Image imgplane, float heading)
+        private Image RotarAvio(Image imgplane, float heading, int anchoPb, int altoPb)
         {
 
-            Bitmap bmp = new Bitmap(imgplane.Width, imgplane.Height);
+            Bitmap bmp = new Bitmap(anchoPb,altoPb);
 
             using (Graphics g = Graphics.FromImage(bmp)) //creem un objecte gràfic a partir del bitmap
             {
                 //activar les propietats de qualitat per a la rotació (que no surti pixelat)
                 g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
                 g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                g.TranslateTransform(imgplane.Width / 2f, imgplane.Height / 2f); //Movem el punt d'origen al centre de la imatge
+                g.TranslateTransform(anchoPb / 2f, altoPb / 2f); //Movem el punt d'origen al centre de la imatge
                 g.RotateTransform(heading); //girem la imatge segons l'angle de rotació
 
-                g.DrawImage(imgplane, -imgplane.Width / 2f, -imgplane.Height / 2f); //Dibuixem la imatge original centrada al bitmap amb les transformacions aplicades
+                float tamañoAvion = 35f;
+                g.DrawImage(imgplane, -tamañoAvion / 2f, -tamañoAvion / 2f, tamañoAvion, tamañoAvion); //Dibuixem la imatge original centrada al bitmap amb les transformacions aplicades
             }
             return bmp;
         }
@@ -370,19 +380,7 @@ namespace FlightSimulator
         }
         private void GuardarEstadoActual()
         {
-            //creem una llista temporal per guardar on està cada avió i la seva velocitat va
-            List<(Position pos, double vel)> estadoActual = new List<(Position pos, double vel)>();
-            int i = 0;
-            while (i < listaVuelos.DameNum())
-            {
-                FlightPlan vuelo = listaVuelos.GetFlightPlan(i);
-                double x = vuelo.GetCurrentPosition().GetX();
-                double y = vuelo.GetCurrentPosition().GetY();
-                double v = vuelo.GetVelocidad();
-                estadoActual.Add((new Position(x, y), v));
-                i++;
-            }
-            historialEstados.Push(estadoActual); //ho posem a dalt de la pila, així l'últim estat és el primer a recuperar
+            historialEstados.Push(listaVuelos.Clonar());
         }
 
         private void btnUndo_Click(object sender, EventArgs e)
@@ -396,13 +394,11 @@ namespace FlightSimulator
             }
             if (historialEstados.Count > 0) //comprovem que hi ha algun estat anterior guardat a la pila
             {
-                List<(Position pos, double vel)> estadoAnterior = historialEstados.Pop(); //recuperem l'últim estat guardat
+                listaVuelos = historialEstados.Pop(); //recuperem tota la llista de l'últim estat guardat
                 int i = 0;
-                while (i < listaVuelos.DameNum())
+                while (i < aviones.Count)
                 {
-                    FlightPlan vuelo = listaVuelos.GetFlightPlan(i);
-                    vuelo.SetCurrentPosition(estadoAnterior[i].pos);
-                    vuelo.SetVelocidad(estadoAnterior[i].vel);
+                    aviones[i].Tag = listaVuelos.GetFlightPlan(i);
                     i++;
                 }
 

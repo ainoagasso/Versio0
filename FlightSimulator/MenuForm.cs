@@ -20,6 +20,10 @@ namespace FlightSimulator
             OpenFileDialog dialogo = new OpenFileDialog();
             dialogo.Filter = "Ficheros de texto|*.txt";
 
+            //obre directament on s'executa el programa
+            string rutaCarpeta = Path.GetFullPath(Path.Combine(Application.StartupPath, @"..\..\..\..")); //en aquest cas ha de pujar 4 cops des de bin/debug
+            dialogo.InitialDirectory = rutaCarpeta;
+
             if (dialogo.ShowDialog() == DialogResult.OK)
             {
                 int resultado = listaVuelos.CargarFichero(dialogo.FileName);

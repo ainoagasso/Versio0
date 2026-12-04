@@ -162,6 +162,18 @@ namespace FlightLib
             }
 
         }
+        public FlightPlanList Clonar()
+        {
+            FlightPlanList copiaLista = new FlightPlanList();
+            int i = 0;
+            while (i < this.DameNum())
+            {
+                FlightPlan vueloCopiado = this.GetFlightPlan(i).Clonar();
+                copiaLista.AddFlightPlan(vueloCopiado); // O el nom del mètode que tinguis per afegir un vol (ex: PonFlightPlan)
+                i++;
+            }
+            return copiaLista;
+        }
     }
 }
     

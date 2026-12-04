@@ -6,7 +6,8 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
-using System.Data.SQLite; 
+using System.Data.SQLite;
+using FlightLib;
 
 namespace FlightSimulator
 {
@@ -28,12 +29,19 @@ namespace FlightSimulator
             string username = textBoxUsuari.Text;
             string contrasenya = textBoxContra.Text;
 
+            // Comprovem si algun dels dos camps està buit (o només té espais)
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(contrasenya))
+            {
+                MessageBox.Show("Si us plau, introdueix un nom d'usuari i una contrasenya.");
+                return;
+            }
+
             int resultat = base1.IniciSessio(username, contrasenya);
             if (resultat == 1)
             {
                 MessageBox.Show("Inici de sessió correcte.");
                 base1.Cerrar();
-                            
+
                 this.DialogResult = DialogResult.OK;
                 this.Close();
 
@@ -46,13 +54,27 @@ namespace FlightSimulator
             else if (resultat == 0)
             {
                 MessageBox.Show("No estaves registrat. Afegit com a nou usuari.");
+                base1.Cerrar();
                 MenuForm form1 = new MenuForm();
                 form1.ShowDialog();
                 this.Close();
             }
         }
-            
 
-        
+        private void btnMostrarContra_Click(object sender, EventArgs e)
+        {
+            if (textBoxContra.UseSystemPasswordChar == true)
+            {
+                // Mostrem la contrasenya
+                textBoxContra.UseSystemPasswordChar = false;
+                btnMostrarContra.Text = "Ocultar";
+            }
+            else
+            {
+                // Tornem a amagar la contrasenya
+                textBoxContra.UseSystemPasswordChar = true;
+                btnMostrarContra.Text = "Mostrar";
+            }
+        }
     }
 }
