@@ -23,18 +23,24 @@ namespace FlightSimulator
                 tabladatos.Columns.Add("ColVel", "Velocidad");
                 tabladatos.Columns.Add("ColX", "X");
                 tabladatos.Columns.Add("ColY", "Y");
+                tabladatos.Columns.Add("ColCompany", "Compañía");
+                tabladatos.Columns.Add("ColTel", "Teléfono");
+                tabladatos.Columns.Add("ColEmail", "Email");
 
             if (this.listaVuelos != null)
             {
+                BaseDeDades bd = new BaseDeDades();
+                bd.Iniciar();
                 int i = 0;
                 while (i < this.listaVuelos.DameNum())
                 {
                     FlightPlan plan = this.listaVuelos.GetFlightPlan(i);
                     Position pos = plan.GetCurrentPosition();
-
-                    tabladatos.Rows.Add(plan.GetId(), plan.GetVelocidad(), pos.GetX().ToString("F2"), pos.GetY().ToString("F2"));
+                    string company = plan.GetCompany();
+                    tabladatos.Rows.Add(plan.GetId(), plan.GetVelocidad(), pos.GetX().ToString("F2"), pos.GetY().ToString("F2"), company, bd.GetTelefon(company), bd.GetEmail(company));
                     i++;
                 }
+                bd.Cerrar();
             }
 
         }

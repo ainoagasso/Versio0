@@ -34,12 +34,14 @@
             lblFinalPosition = new Label();
             lblVelocidad = new Label();
             lblCompany = new Label();
+            lblEmail = new Label();
+            lblTelefon = new Label();
             SuspendLayout();
             // 
             // lblId
             // 
             lblId.BorderStyle = BorderStyle.FixedSingle;
-            lblId.Location = new Point(62, 127);
+            lblId.Location = new Point(62, 70);
             lblId.Name = "lblId";
             lblId.Size = new Size(231, 22);
             lblId.TabIndex = 0;
@@ -47,7 +49,7 @@
             // lblInitialPosition
             // 
             lblInitialPosition.BorderStyle = BorderStyle.FixedSingle;
-            lblInitialPosition.Location = new Point(62, 173);
+            lblInitialPosition.Location = new Point(62, 108);
             lblInitialPosition.Name = "lblInitialPosition";
             lblInitialPosition.Size = new Size(231, 22);
             lblInitialPosition.TabIndex = 1;
@@ -55,7 +57,7 @@
             // lblCurrentPosition
             // 
             lblCurrentPosition.BorderStyle = BorderStyle.FixedSingle;
-            lblCurrentPosition.Location = new Point(62, 221);
+            lblCurrentPosition.Location = new Point(62, 153);
             lblCurrentPosition.Name = "lblCurrentPosition";
             lblCurrentPosition.Size = new Size(231, 22);
             lblCurrentPosition.TabIndex = 2;
@@ -63,7 +65,7 @@
             // lblFinalPosition
             // 
             lblFinalPosition.BorderStyle = BorderStyle.FixedSingle;
-            lblFinalPosition.Location = new Point(62, 274);
+            lblFinalPosition.Location = new Point(62, 197);
             lblFinalPosition.Name = "lblFinalPosition";
             lblFinalPosition.Size = new Size(231, 22);
             lblFinalPosition.TabIndex = 3;
@@ -71,7 +73,7 @@
             // lblVelocidad
             // 
             lblVelocidad.BorderStyle = BorderStyle.FixedSingle;
-            lblVelocidad.Location = new Point(62, 321);
+            lblVelocidad.Location = new Point(62, 238);
             lblVelocidad.Name = "lblVelocidad";
             lblVelocidad.Size = new Size(231, 22);
             lblVelocidad.TabIndex = 4;
@@ -79,16 +81,34 @@
             // lblCompany
             // 
             lblCompany.BorderStyle = BorderStyle.FixedSingle;
-            lblCompany.Location = new Point(62, 369);
+            lblCompany.Location = new Point(62, 283);
             lblCompany.Name = "lblCompany";
             lblCompany.Size = new Size(231, 25);
             lblCompany.TabIndex = 5;
+            // 
+            // lblEmail
+            // 
+            lblEmail.BorderStyle = BorderStyle.FixedSingle;
+            lblEmail.Location = new Point(62, 374);
+            lblEmail.Name = "lblEmail";
+            lblEmail.Size = new Size(231, 25);
+            lblEmail.TabIndex = 7;
+            // 
+            // lblTelefon
+            // 
+            lblTelefon.BorderStyle = BorderStyle.FixedSingle;
+            lblTelefon.Location = new Point(62, 328);
+            lblTelefon.Name = "lblTelefon";
+            lblTelefon.Size = new Size(231, 25);
+            lblTelefon.TabIndex = 8;
             // 
             // InformationForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(354, 517);
+            Controls.Add(lblTelefon);
+            Controls.Add(lblEmail);
             Controls.Add(lblCompany);
             Controls.Add(lblVelocidad);
             Controls.Add(lblFinalPosition);
@@ -109,5 +129,8 @@
         private Label lblFinalPosition;
         private Label lblVelocidad;
         private Label lblCompany;
+        private Label label1;
+        private Label lblEmail;
+        private Label lblTelefon;
     }
 }

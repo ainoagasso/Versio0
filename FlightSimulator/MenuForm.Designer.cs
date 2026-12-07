@@ -33,6 +33,7 @@
             planesDeVueloToolStripMenuItem = new ToolStripMenuItem();
             parámetrosDeSeguridadToolStripMenuItem = new ToolStripMenuItem();
             simulaciónToolStripMenuItem = new ToolStripMenuItem();
+            compañíaToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             SuspendLayout();
             // 
@@ -48,7 +49,7 @@
             // 
             // oPCIONESToolStripMenuItem
             // 
-            oPCIONESToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { planesDeVueloToolStripMenuItem, parámetrosDeSeguridadToolStripMenuItem, simulaciónToolStripMenuItem });
+            oPCIONESToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { planesDeVueloToolStripMenuItem, parámetrosDeSeguridadToolStripMenuItem, simulaciónToolStripMenuItem, compañíaToolStripMenuItem });
             oPCIONESToolStripMenuItem.Name = "oPCIONESToolStripMenuItem";
             oPCIONESToolStripMenuItem.Size = new Size(93, 24);
             oPCIONESToolStripMenuItem.Text = "OPCIONES";
@@ -56,23 +57,30 @@
             // planesDeVueloToolStripMenuItem
             // 
             planesDeVueloToolStripMenuItem.Name = "planesDeVueloToolStripMenuItem";
-            planesDeVueloToolStripMenuItem.Size = new Size(197, 26);
+            planesDeVueloToolStripMenuItem.Size = new Size(224, 26);
             planesDeVueloToolStripMenuItem.Text = "Planes de Vuelo";
             planesDeVueloToolStripMenuItem.Click += planesDeVueloToolStripMenuItem_Click;
             // 
             // parámetrosDeSeguridadToolStripMenuItem
             // 
             parámetrosDeSeguridadToolStripMenuItem.Name = "parámetrosDeSeguridadToolStripMenuItem";
-            parámetrosDeSeguridadToolStripMenuItem.Size = new Size(197, 26);
+            parámetrosDeSeguridadToolStripMenuItem.Size = new Size(224, 26);
             parámetrosDeSeguridadToolStripMenuItem.Text = "Parámetros";
             parámetrosDeSeguridadToolStripMenuItem.Click += parámetrosDeSeguridadToolStripMenuItem_Click;
             // 
             // simulaciónToolStripMenuItem
             // 
             simulaciónToolStripMenuItem.Name = "simulaciónToolStripMenuItem";
-            simulaciónToolStripMenuItem.Size = new Size(197, 26);
+            simulaciónToolStripMenuItem.Size = new Size(224, 26);
             simulaciónToolStripMenuItem.Text = "Simulación";
             simulaciónToolStripMenuItem.Click += simulaciónToolStripMenuItem_Click;
+            // 
+            // compañíaToolStripMenuItem
+            // 
+            compañíaToolStripMenuItem.Name = "compañíaToolStripMenuItem";
+            compañíaToolStripMenuItem.Size = new Size(224, 26);
+            compañíaToolStripMenuItem.Text = "Compañía";
+            compañíaToolStripMenuItem.Click += compañíaToolStripMenuItem_Click;
             // 
             // MenuForm
             // 
@@ -97,5 +105,6 @@
         private ToolStripMenuItem planesDeVueloToolStripMenuItem;
         private ToolStripMenuItem parámetrosDeSeguridadToolStripMenuItem;
         private ToolStripMenuItem simulaciónToolStripMenuItem;
+        private ToolStripMenuItem compañíaToolStripMenuItem;
     }
 }

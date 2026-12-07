@@ -76,5 +76,11 @@ namespace FlightSimulator
         {
 
         }
+
+        private void compañíaToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            CompanyiesForm form = new CompanyiesForm();
+            form.ShowDialog();
+        }
     }
 }
