@@ -89,9 +89,9 @@
             btnMostrarContra.Font = new Font("Segoe UI Emoji", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnMostrarContra.Location = new Point(323, 175);
             btnMostrarContra.Name = "btnMostrarContra";
-            btnMostrarContra.Size = new Size(30, 29);
+            btnMostrarContra.Size = new Size(30, 33);
             btnMostrarContra.TabIndex = 6;
-            btnMostrarContra.Text = "👁\r\n";
+            btnMostrarContra.Text = "👁";
             btnMostrarContra.UseVisualStyleBackColor = true;
             btnMostrarContra.Click += btnMostrarContra_Click;
             // 

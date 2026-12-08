@@ -203,5 +203,7 @@ namespace FlightLib
             copia.SetCurrentPosition(new Position(this.currentPosition.GetX(), this.currentPosition.GetY()));
             return copia;
         }
+
+        
     }
 }

@@ -32,7 +32,7 @@ namespace FlightSimulator
                 lblCompany.Text = "Company: " + plan.GetCompany();
                 BaseDeDades bd = new BaseDeDades();
                 bd.Iniciar();
-                lblTelefon.Text = "Telefono: " + bd.GetTelefon(plan.GetCompany());
+                lblTelefon.Text = "Phone: " + bd.GetTelefon(plan.GetCompany());
                 lblEmail.Text = "Email: " + bd.GetEmail(plan.GetCompany());
                 bd.Cerrar();
             }

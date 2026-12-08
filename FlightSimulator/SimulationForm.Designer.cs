@@ -50,6 +50,7 @@
             lblEstadoAlarma = new ToolStripStatusLabel();
             cmbVuelos = new ComboBox();
             btnGuardar = new Button();
+            btnInformeCambios = new Button();
             ((System.ComponentModel.ISupportInitialize)numVelocidad).BeginInit();
             groupBox1.SuspendLayout();
             statusStrip1.SuspendLayout();
@@ -267,11 +268,22 @@
             btnGuardar.UseVisualStyleBackColor = false;
             btnGuardar.Click += btnGuardar_Click;
             // 
+            // btnInformeCambios
+            // 
+            btnInformeCambios.Location = new Point(20, 441);
+            btnInformeCambios.Name = "btnInformeCambios";
+            btnInformeCambios.Size = new Size(232, 29);
+            btnInformeCambios.TabIndex = 22;
+            btnInformeCambios.Text = "Informe de Cambios";
+            btnInformeCambios.UseVisualStyleBackColor = true;
+            btnInformeCambios.Click += btnInformeCambios_Click;
+            // 
             // SimulationForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1111, 766);
+            Controls.Add(btnInformeCambios);
             Controls.Add(btnGuardar);
             Controls.Add(cmbVuelos);
             Controls.Add(statusStrip1);
@@ -319,5 +331,6 @@
         private ComboBox cmbVuelos;
         private Button btnUndo;
         private Button btnGuardar;
+        private Button btnInformeCambios;
     }
 }

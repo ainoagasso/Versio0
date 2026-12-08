@@ -69,6 +69,7 @@
     <Compile Include="FlightPlanList.cs" />
     <Compile Include="Position.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="VelocityChange.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

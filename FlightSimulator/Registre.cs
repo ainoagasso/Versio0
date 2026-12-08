@@ -67,13 +67,13 @@ namespace FlightSimulator
             {
                 // Mostrem la contrasenya
                 textBoxContra.UseSystemPasswordChar = false;
-                btnMostrarContra.Text = "Ocultar";
+                btnMostrarContra.Text = "🔒";
             }
             else
             {
                 // Tornem a amagar la contrasenya
                 textBoxContra.UseSystemPasswordChar = true;
-                btnMostrarContra.Text = "Mostrar";
+                btnMostrarContra.Text = "👁";
             }
         }
     }
