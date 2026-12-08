@@ -15,7 +15,7 @@ namespace FlightSimulator
             Registre formRegistre = new Registre();
             if (formRegistre.ShowDialog() == DialogResult.OK)
             {
-                Application.Run(new MenuForm());
+                Application.Run(new MenuForm(formRegistre.UsuarioLogueado));
             }
             
         }

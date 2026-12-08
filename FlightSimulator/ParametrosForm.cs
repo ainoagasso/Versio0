@@ -26,7 +26,9 @@ namespace FlightSimulator
             return this.tiempoCiclo;
         }
 
-        private void btnAceptar_Click(object sender, EventArgs e)
+      
+
+        private void button1_Click(object sender, EventArgs e)
         {
             try
             {
@@ -57,7 +59,5 @@ namespace FlightSimulator
                 MessageBox.Show("Introduce valores numéricos");
             }
         }
-
-        
     }
 }

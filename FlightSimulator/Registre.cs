@@ -14,6 +14,7 @@ namespace FlightSimulator
     public partial class Registre : Form
     {
         BaseDeDades base1 = new BaseDeDades();
+        public string UsuarioLogueado = "";
         public Registre()
         {
             InitializeComponent();
@@ -22,6 +23,7 @@ namespace FlightSimulator
         private void Registre_Load(object sender, EventArgs e)
         {
             base1.Iniciar();
+            textBoxContra.UseSystemPasswordChar = true; // Ens assegurem que comenci oculta
         }
 
         private void IniciarSessio_Click(object sender, EventArgs e)
@@ -40,6 +42,7 @@ namespace FlightSimulator
             if (resultat == 1)
             {
                 MessageBox.Show("Inici de sessió correcte.");
+                UsuarioLogueado = username;
                 base1.Cerrar();
 
                 this.DialogResult = DialogResult.OK;
@@ -54,9 +57,10 @@ namespace FlightSimulator
             else if (resultat == 0)
             {
                 MessageBox.Show("No estaves registrat. Afegit com a nou usuari.");
+                UsuarioLogueado = username;
                 base1.Cerrar();
-                MenuForm form1 = new MenuForm();
-                form1.ShowDialog();
+
+                this.DialogResult = DialogResult.OK;
                 this.Close();
             }
         }

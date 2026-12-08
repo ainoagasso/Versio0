@@ -7,15 +7,90 @@ namespace FlightSimulator
     {
         private FlightPlanList listaVuelos = new FlightPlanList();
 
-
+        private string usuarioActual = "";
+        private bool vuelosCargados = false;
+        private bool parametrosConfigurados = false;
         private double distanciaSeguridad = 50;
         private double tiempoCiclo = 10;
         public MenuForm()
         {
             InitializeComponent();
         }
+        public MenuForm(string username)
+        {
+            InitializeComponent();
+            this.usuarioActual = username;
+            ActualizarBarraEstado();
+        }
+        private void ConfigurarTarjeta(Panel panel, EventHandler accionClick)
+        {
+            // Quan cliques o passes el ratolí pel panel
+            panel.Click += accionClick;
+            panel.MouseEnter += (s, e) => { panel.BackColor = Color.AliceBlue; };
+            panel.MouseLeave += (s, e) => { panel.BackColor = Color.White; };
 
-        private void planesDeVueloToolStripMenuItem_Click(object sender, EventArgs e)
+            // Quan cliques o passes el ratolí pels elements de dins (icona i textos)
+            int i = 0;
+            while (i < panel.Controls.Count)
+            {
+                Control hijo = panel.Controls[i];
+                hijo.Click += accionClick;
+                hijo.MouseEnter += (s, e) => { panel.BackColor = Color.AliceBlue; };
+                hijo.MouseLeave += (s, e) => { panel.BackColor = Color.White; };
+                i++;
+            }
+        }
+
+        private void ActualizarBarraEstado()
+        {
+            string textoVuelos = "Vols: Pendents";
+            if (vuelosCargados)
+            {
+                textoVuelos = "Vols carregats: " + listaVuelos.DameNum();
+            }
+
+            string textoParametros = "Paràmetres: Pendents";
+            if (parametrosConfigurados)
+            {
+                textoParametros = "Dist. Seguretat: " + distanciaSeguridad + " | Cicle: " + tiempoCiclo + "s";
+            }
+
+            lblEstatUsuari.Text = "● " + textoVuelos + "   |   " + textoParametros + "   |   Usuari: " + usuarioActual;
+        }
+
+        private void parámetrosDeSeguridadToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ParametrosForm ventanaParam = new ParametrosForm();
+
+            if (ventanaParam.ShowDialog() == DialogResult.OK)
+            {
+
+                this.distanciaSeguridad = ventanaParam.GetDistanciaSeguridad();
+                this.tiempoCiclo = ventanaParam.GetTiempoCiclo();
+                parametrosConfigurados = true;
+                ActualizarBarraEstado();
+            }
+        }
+
+
+        private void MenuForm_Load_1(object sender, EventArgs e)
+        {
+            ConfigurarTarjeta(cardCargar, cardCargar_Click);
+            ConfigurarTarjeta(cardSimular, cardSimular_Click);
+            ConfigurarTarjeta(cardCompanyies, cardCompanyies_Click);
+        }
+
+        private void oPCIONESToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            parámetrosDeSeguridadToolStripMenuItem_Click(sender, e);
+        }
+
+        private void tancarSessióToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Application.Restart();
+        }
+
+        private void cardCargar_Click(object sender, EventArgs e)
         {
             OpenFileDialog dialogo = new OpenFileDialog();
             dialogo.Filter = "Ficheros de texto|*.txt";
@@ -31,6 +106,9 @@ namespace FlightSimulator
                 if (resultado == 0)
                 {
                     MessageBox.Show("Se han cargado " + listaVuelos.DameNum() + " vuelos correctamente.");
+                    vuelosCargados = true;
+                    ActualizarBarraEstado();
+
                 }
                 else if (resultado == -1)
                 {
@@ -47,19 +125,7 @@ namespace FlightSimulator
             }
         }
 
-        private void parámetrosDeSeguridadToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            ParametrosForm ventanaParam = new ParametrosForm();
-
-            if (ventanaParam.ShowDialog() == DialogResult.OK)
-            {
-
-                this.distanciaSeguridad = ventanaParam.GetDistanciaSeguridad();
-                this.tiempoCiclo = ventanaParam.GetTiempoCiclo();
-            }
-        }
-
-        private void simulaciónToolStripMenuItem_Click(object sender, EventArgs e)
+        private void cardSimular_Click(object sender, EventArgs e)
         {
             if (listaVuelos != null && listaVuelos.DameNum() > 0)
             {
@@ -72,15 +138,12 @@ namespace FlightSimulator
             }
         }
 
-        private void MenuForm_Load(object sender, EventArgs e)
-        {
-
-        }
-
-        private void compañíaToolStripMenuItem_Click(object sender, EventArgs e)
+        private void cardCompanyies_Click(object sender, EventArgs e)
         {
             CompanyiesForm form = new CompanyiesForm();
             form.ShowDialog();
         }
+
+
     }
 }
