@@ -31,10 +31,6 @@
             components = new System.ComponentModel.Container();
             panelMap = new Panel();
             Mover = new Button();
-            label1 = new Label();
-            label2 = new Label();
-            label3 = new Label();
-            label4 = new Label();
             auto = new Button();
             timer1 = new System.Windows.Forms.Timer(components);
             datos = new Button();
@@ -42,92 +38,64 @@
             PrediccionConflicto = new Button();
             Reset = new Button();
             numVelocidad = new NumericUpDown();
-            label5 = new Label();
-            groupBox1 = new GroupBox();
             btnUndo = new Button();
-            statusStrip1 = new StatusStrip();
-            lblCoordenadas = new ToolStripStatusLabel();
-            lblEstadoAlarma = new ToolStripStatusLabel();
             cmbVuelos = new ComboBox();
             btnGuardar = new Button();
             btnInformeCambios = new Button();
+            panel1 = new Panel();
+            label1 = new Label();
+            panel2 = new Panel();
+            label2 = new Label();
+            panel3 = new Panel();
+            label3 = new Label();
+            panel4 = new Panel();
+            lblTiempoVuelos = new Label();
+            lblEstadoAlarma = new Label();
+            lblCoordenadas = new Label();
             ((System.ComponentModel.ISupportInitialize)numVelocidad).BeginInit();
-            groupBox1.SuspendLayout();
-            statusStrip1.SuspendLayout();
+            panel1.SuspendLayout();
+            panel2.SuspendLayout();
+            panel3.SuspendLayout();
+            panel4.SuspendLayout();
             SuspendLayout();
             // 
             // panelMap
             // 
-            panelMap.BackColor = Color.LightSteelBlue;
+            panelMap.BackColor = Color.White;
             panelMap.BorderStyle = BorderStyle.FixedSingle;
-            panelMap.Location = new Point(276, 31);
+            panelMap.Location = new Point(256, 15);
             panelMap.Name = "panelMap";
-            panelMap.Size = new Size(800, 700);
+            panelMap.Size = new Size(843, 716);
             panelMap.TabIndex = 0;
             panelMap.Paint += panelMap_Paint;
             panelMap.MouseMove += panelMap_MouseMove;
             // 
             // Mover
             // 
-            Mover.BackColor = SystemColors.GradientInactiveCaption;
-            Mover.FlatStyle = FlatStyle.Popup;
-            Mover.Location = new Point(6, 26);
+            Mover.BackColor = Color.WhiteSmoke;
+            Mover.FlatAppearance.BorderColor = Color.LightSteelBlue;
+            Mover.FlatStyle = FlatStyle.Flat;
+            Mover.ForeColor = Color.MidnightBlue;
+            Mover.Location = new Point(13, 98);
             Mover.Name = "Mover";
-            Mover.Size = new Size(109, 29);
+            Mover.Size = new Size(98, 34);
             Mover.TabIndex = 2;
-            Mover.Text = "Mover";
+            Mover.Text = "⏭ Pas";
             Mover.UseVisualStyleBackColor = false;
             Mover.Click += Mover_Click;
             // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.Font = new Font("Segoe UI", 13.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label1.Location = new Point(244, 31);
-            label1.Name = "label1";
-            label1.Size = new Size(26, 31);
-            label1.TabIndex = 3;
-            label1.Text = "0";
-            // 
-            // label2
-            // 
-            label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI", 13.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label2.Location = new Point(276, -3);
-            label2.Name = "label2";
-            label2.Size = new Size(26, 31);
-            label2.TabIndex = 4;
-            label2.Text = "0";
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Font = new Font("Segoe UI", 13.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label3.Location = new Point(1026, -3);
-            label3.Name = "label3";
-            label3.Size = new Size(50, 31);
-            label3.TabIndex = 5;
-            label3.Text = "799";
-            // 
-            // label4
-            // 
-            label4.AutoSize = true;
-            label4.Font = new Font("Segoe UI", 13.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label4.Location = new Point(220, 700);
-            label4.Name = "label4";
-            label4.Size = new Size(50, 31);
-            label4.TabIndex = 6;
-            label4.Text = "699";
-            // 
             // auto
             // 
-            auto.BackColor = SystemColors.GradientInactiveCaption;
-            auto.FlatStyle = FlatStyle.Popup;
-            auto.Location = new Point(6, 61);
+            auto.BackColor = Color.MidnightBlue;
+            auto.FlatAppearance.BorderSize = 0;
+            auto.FlatStyle = FlatStyle.Flat;
+            auto.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            auto.ForeColor = Color.White;
+            auto.Location = new Point(14, 54);
             auto.Name = "auto";
-            auto.Size = new Size(109, 29);
+            auto.Size = new Size(205, 38);
             auto.TabIndex = 7;
-            auto.Text = "Automático";
+            auto.Text = "▶ Iniciar Automàtic";
             auto.UseVisualStyleBackColor = false;
             auto.Click += auto_Click;
             // 
@@ -137,13 +105,16 @@
             // 
             // datos
             // 
-            datos.BackColor = SystemColors.GradientInactiveCaption;
-            datos.FlatStyle = FlatStyle.Popup;
-            datos.Location = new Point(6, 96);
+            datos.BackColor = Color.AliceBlue;
+            datos.FlatAppearance.BorderColor = Color.LightSteelBlue;
+            datos.FlatStyle = FlatStyle.Flat;
+            datos.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            datos.ForeColor = Color.MidnightBlue;
+            datos.Location = new Point(13, 92);
             datos.Name = "datos";
-            datos.Size = new Size(109, 29);
+            datos.Size = new Size(205, 34);
             datos.TabIndex = 8;
-            datos.Text = "Datos";
+            datos.Text = "📋 Taula de Vols";
             datos.UseVisualStyleBackColor = false;
             datos.Click += datos_Click;
             // 
@@ -160,150 +131,243 @@
             // 
             // PrediccionConflicto
             // 
-            PrediccionConflicto.BackColor = SystemColors.GradientInactiveCaption;
-            PrediccionConflicto.FlatStyle = FlatStyle.Popup;
-            PrediccionConflicto.Location = new Point(120, 26);
+            PrediccionConflicto.BackColor = Color.AliceBlue;
+            PrediccionConflicto.FlatAppearance.BorderColor = Color.MidnightBlue;
+            PrediccionConflicto.FlatStyle = FlatStyle.Flat;
+            PrediccionConflicto.ForeColor = Color.MidnightBlue;
+            PrediccionConflicto.Location = new Point(15, 56);
             PrediccionConflicto.Margin = new Padding(2);
             PrediccionConflicto.Name = "PrediccionConflicto";
-            PrediccionConflicto.Size = new Size(109, 64);
+            PrediccionConflicto.Size = new Size(205, 34);
             PrediccionConflicto.TabIndex = 10;
-            PrediccionConflicto.Text = "Predicción Conflicto";
+            PrediccionConflicto.Text = "📡 Predicció Conflictes";
             PrediccionConflicto.UseVisualStyleBackColor = false;
             PrediccionConflicto.Click += PrediccionConflicto_Click;
             // 
             // Reset
             // 
-            Reset.BackColor = SystemColors.Control;
-            Reset.FlatStyle = FlatStyle.Popup;
-            Reset.Location = new Point(85, 308);
+            Reset.BackColor = Color.WhiteSmoke;
+            Reset.FlatAppearance.BorderColor = Color.LightCoral;
+            Reset.FlatStyle = FlatStyle.Flat;
+            Reset.ForeColor = Color.Crimson;
+            Reset.Location = new Point(14, 138);
             Reset.Name = "Reset";
-            Reset.Size = new Size(109, 29);
+            Reset.Size = new Size(205, 32);
             Reset.TabIndex = 11;
-            Reset.Text = "Reset";
+            Reset.Text = "↺ Reiniciar Simulació";
             Reset.UseVisualStyleBackColor = false;
             Reset.Click += Reset_Click;
             // 
             // numVelocidad
             // 
-            numVelocidad.Location = new Point(161, 266);
+            numVelocidad.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            numVelocidad.Location = new Point(136, 55);
             numVelocidad.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             numVelocidad.Name = "numVelocidad";
-            numVelocidad.Size = new Size(90, 27);
+            numVelocidad.Size = new Size(82, 30);
             numVelocidad.TabIndex = 13;
             numVelocidad.ValueChanged += numVelocidad_ValueChanged;
             // 
-            // label5
-            // 
-            label5.AutoSize = true;
-            label5.Location = new Point(18, 242);
-            label5.Name = "label5";
-            label5.Size = new Size(152, 20);
-            label5.TabIndex = 15;
-            label5.Text = "Cambiar Velocidades:";
-            // 
-            // groupBox1
-            // 
-            groupBox1.Controls.Add(btnUndo);
-            groupBox1.Controls.Add(Mover);
-            groupBox1.Controls.Add(auto);
-            groupBox1.Controls.Add(datos);
-            groupBox1.Controls.Add(PrediccionConflicto);
-            groupBox1.Location = new Point(12, 65);
-            groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(250, 156);
-            groupBox1.TabIndex = 16;
-            groupBox1.TabStop = false;
-            groupBox1.Text = "Controles";
-            // 
             // btnUndo
             // 
-            btnUndo.BackColor = SystemColors.GradientInactiveCaption;
-            btnUndo.FlatStyle = FlatStyle.Popup;
-            btnUndo.Location = new Point(120, 96);
+            btnUndo.BackColor = Color.WhiteSmoke;
+            btnUndo.FlatAppearance.BorderColor = Color.LightSteelBlue;
+            btnUndo.FlatStyle = FlatStyle.Flat;
+            btnUndo.ForeColor = Color.MidnightBlue;
+            btnUndo.Location = new Point(120, 98);
             btnUndo.Name = "btnUndo";
-            btnUndo.Size = new Size(109, 29);
+            btnUndo.Size = new Size(98, 34);
             btnUndo.TabIndex = 11;
-            btnUndo.Text = "Deshacer";
+            btnUndo.Text = "↩ Desfer";
             btnUndo.UseVisualStyleBackColor = false;
             btnUndo.Click += btnUndo_Click;
-            // 
-            // statusStrip1
-            // 
-            statusStrip1.ImageScalingSize = new Size(20, 20);
-            statusStrip1.Items.AddRange(new ToolStripItem[] { lblCoordenadas, lblEstadoAlarma });
-            statusStrip1.Location = new Point(0, 744);
-            statusStrip1.Name = "statusStrip1";
-            statusStrip1.Size = new Size(1111, 22);
-            statusStrip1.TabIndex = 19;
-            statusStrip1.Text = "statusStrip1";
-            // 
-            // lblCoordenadas
-            // 
-            lblCoordenadas.Name = "lblCoordenadas";
-            lblCoordenadas.Size = new Size(0, 16);
-            // 
-            // lblEstadoAlarma
-            // 
-            lblEstadoAlarma.Name = "lblEstadoAlarma";
-            lblEstadoAlarma.Size = new Size(0, 16);
             // 
             // cmbVuelos
             // 
             cmbVuelos.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbVuelos.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
             cmbVuelos.FormattingEnabled = true;
-            cmbVuelos.Location = new Point(19, 265);
+            cmbVuelos.Location = new Point(15, 55);
             cmbVuelos.Name = "cmbVuelos";
-            cmbVuelos.Size = new Size(136, 28);
+            cmbVuelos.Size = new Size(115, 31);
             cmbVuelos.TabIndex = 20;
             cmbVuelos.SelectedIndexChanged += cmbVuelos_SelectedIndexChanged;
             // 
             // btnGuardar
             // 
-            btnGuardar.BackColor = SystemColors.ControlLightLight;
-            btnGuardar.Location = new Point(20, 476);
+            btnGuardar.BackColor = Color.MidnightBlue;
+            btnGuardar.FlatAppearance.BorderSize = 0;
+            btnGuardar.FlatStyle = FlatStyle.Flat;
+            btnGuardar.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnGuardar.ForeColor = Color.White;
+            btnGuardar.Location = new Point(15, 535);
             btnGuardar.Name = "btnGuardar";
-            btnGuardar.Size = new Size(232, 29);
+            btnGuardar.Size = new Size(235, 38);
             btnGuardar.TabIndex = 21;
-            btnGuardar.Text = "Guardar y Salir";
+            btnGuardar.Text = "💾 Guardar i Sortir";
             btnGuardar.UseVisualStyleBackColor = false;
             btnGuardar.Click += btnGuardar_Click;
             // 
             // btnInformeCambios
             // 
-            btnInformeCambios.Location = new Point(20, 441);
+            btnInformeCambios.FlatAppearance.BorderColor = Color.LightSteelBlue;
+            btnInformeCambios.FlatStyle = FlatStyle.Flat;
+            btnInformeCambios.ForeColor = Color.MidnightBlue;
+            btnInformeCambios.Location = new Point(15, 95);
             btnInformeCambios.Name = "btnInformeCambios";
-            btnInformeCambios.Size = new Size(232, 29);
+            btnInformeCambios.Size = new Size(205, 34);
             btnInformeCambios.TabIndex = 22;
-            btnInformeCambios.Text = "Informe de Cambios";
+            btnInformeCambios.Text = "📄 Informe Canvis";
             btnInformeCambios.UseVisualStyleBackColor = true;
             btnInformeCambios.Click += btnInformeCambios_Click;
+            // 
+            // panel1
+            // 
+            panel1.BackColor = Color.White;
+            panel1.BorderStyle = BorderStyle.FixedSingle;
+            panel1.Controls.Add(btnUndo);
+            panel1.Controls.Add(label1);
+            panel1.Controls.Add(Mover);
+            panel1.Controls.Add(auto);
+            panel1.Controls.Add(Reset);
+            panel1.Location = new Point(15, 15);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(235, 185);
+            panel1.TabIndex = 23;
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label1.ForeColor = Color.MidnightBlue;
+            label1.Location = new Point(23, 17);
+            label1.Name = "label1";
+            label1.Size = new Size(188, 20);
+            label1.TabIndex = 0;
+            label1.Text = "CONTROL DE SIMULACIÓ";
+            label1.TextAlign = ContentAlignment.TopCenter;
+            // 
+            // panel2
+            // 
+            panel2.BackColor = Color.White;
+            panel2.BorderStyle = BorderStyle.FixedSingle;
+            panel2.Controls.Add(datos);
+            panel2.Controls.Add(label2);
+            panel2.Controls.Add(cmbVuelos);
+            panel2.Controls.Add(numVelocidad);
+            panel2.Location = new Point(15, 212);
+            panel2.Name = "panel2";
+            panel2.Size = new Size(235, 150);
+            panel2.TabIndex = 24;
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label2.ForeColor = Color.MidnightBlue;
+            label2.Location = new Point(45, 23);
+            label2.Name = "label2";
+            label2.Size = new Size(143, 20);
+            label2.TabIndex = 0;
+            label2.Text = "CONTROL DE VOLS";
+            // 
+            // panel3
+            // 
+            panel3.BackColor = Color.White;
+            panel3.BorderStyle = BorderStyle.FixedSingle;
+            panel3.Controls.Add(PrediccionConflicto);
+            panel3.Controls.Add(label3);
+            panel3.Controls.Add(btnInformeCambios);
+            panel3.Location = new Point(15, 374);
+            panel3.Name = "panel3";
+            panel3.Size = new Size(235, 145);
+            panel3.TabIndex = 25;
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label3.ForeColor = Color.MidnightBlue;
+            label3.Location = new Point(24, 20);
+            label3.Name = "label3";
+            label3.Size = new Size(181, 20);
+            label3.TabIndex = 0;
+            label3.Text = "SEGURETAT I INFORMES";
+            // 
+            // panel4
+            // 
+            panel4.BackColor = Color.White;
+            panel4.Controls.Add(lblTiempoVuelos);
+            panel4.Controls.Add(lblEstadoAlarma);
+            panel4.Controls.Add(lblCoordenadas);
+            panel4.Dock = DockStyle.Bottom;
+            panel4.Location = new Point(0, 732);
+            panel4.Name = "panel4";
+            panel4.Padding = new Padding(15, 0, 15, 0);
+            panel4.Size = new Size(1111, 34);
+            panel4.TabIndex = 26;
+            // 
+            // lblTiempoVuelos
+            // 
+            lblTiempoVuelos.Dock = DockStyle.Fill;
+            lblTiempoVuelos.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblTiempoVuelos.ForeColor = Color.MidnightBlue;
+            lblTiempoVuelos.Location = new Point(65, 0);
+            lblTiempoVuelos.Name = "lblTiempoVuelos";
+            lblTiempoVuelos.Size = new Size(972, 34);
+            lblTiempoVuelos.TabIndex = 2;
+            lblTiempoVuelos.Text = "⏱ Temps: 0s  |  ✈ En vol: 0/0";
+            lblTiempoVuelos.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // lblEstadoAlarma
+            // 
+            lblEstadoAlarma.AutoSize = true;
+            lblEstadoAlarma.Dock = DockStyle.Right;
+            lblEstadoAlarma.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblEstadoAlarma.Location = new Point(1037, 0);
+            lblEstadoAlarma.Name = "lblEstadoAlarma";
+            lblEstadoAlarma.Size = new Size(59, 23);
+            lblEstadoAlarma.TabIndex = 1;
+            lblEstadoAlarma.Text = "label4";
+            lblEstadoAlarma.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // lblCoordenadas
+            // 
+            lblCoordenadas.AutoSize = true;
+            lblCoordenadas.Dock = DockStyle.Left;
+            lblCoordenadas.ForeColor = Color.DimGray;
+            lblCoordenadas.Location = new Point(15, 0);
+            lblCoordenadas.Name = "lblCoordenadas";
+            lblCoordenadas.Size = new Size(50, 20);
+            lblCoordenadas.TabIndex = 0;
+            lblCoordenadas.Text = "label4";
+            lblCoordenadas.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // SimulationForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.WhiteSmoke;
             ClientSize = new Size(1111, 766);
-            Controls.Add(btnInformeCambios);
+            Controls.Add(panel4);
+            Controls.Add(panel3);
+            Controls.Add(panel2);
+            Controls.Add(panel1);
             Controls.Add(btnGuardar);
-            Controls.Add(cmbVuelos);
-            Controls.Add(statusStrip1);
-            Controls.Add(groupBox1);
-            Controls.Add(label5);
-            Controls.Add(numVelocidad);
-            Controls.Add(Reset);
             Controls.Add(labelAlarma);
-            Controls.Add(label4);
-            Controls.Add(label3);
-            Controls.Add(label2);
-            Controls.Add(label1);
             Controls.Add(panelMap);
             Name = "SimulationForm";
             Text = "SimulationForm";
             Load += SimulationForm_Load;
             ((System.ComponentModel.ISupportInitialize)numVelocidad).EndInit();
-            groupBox1.ResumeLayout(false);
-            statusStrip1.ResumeLayout(false);
-            statusStrip1.PerformLayout();
+            panel1.ResumeLayout(false);
+            panel1.PerformLayout();
+            panel2.ResumeLayout(false);
+            panel2.PerformLayout();
+            panel3.ResumeLayout(false);
+            panel3.PerformLayout();
+            panel4.ResumeLayout(false);
+            panel4.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -312,10 +376,6 @@
 
         private Panel panelMap;
         private Button Mover;
-        private Label label1;
-        private Label label2;
-        private Label label3;
-        private Label label4;
         private Button auto;
         private System.Windows.Forms.Timer timer1;
         private Button datos;
@@ -323,14 +383,19 @@
         private Button PrediccionConflicto;
         private Button Reset;
         private NumericUpDown numVelocidad;
-        private Label label5;
-        private GroupBox groupBox1;
-        private StatusStrip statusStrip1;
-        private ToolStripStatusLabel lblCoordenadas;
-        private ToolStripStatusLabel lblEstadoAlarma;
         private ComboBox cmbVuelos;
         private Button btnUndo;
         private Button btnGuardar;
         private Button btnInformeCambios;
+        private Panel panel1;
+        private Label label1;
+        private Panel panel2;
+        private Label label2;
+        private Panel panel3;
+        private Label label3;
+        private Panel panel4;
+        private Label lblEstadoAlarma;
+        private Label lblCoordenadas;
+        private Label lblTiempoVuelos;
     }
 }

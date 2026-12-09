@@ -15,6 +15,10 @@ namespace FlightSimulator
         private FlightPlanList listaVuelos;
         private List<VelocityChange> listaCambios = new List<VelocityChange>();
         private double tiempoCiclo;
+        private double tiempoSimulado = 0;
+        private int totalConflictosDetectados = 0;
+        private int totalCambiosVelocidad = 0;
+        private bool resumenMostrado = false;
 
         // crear una pila, on cada element es una llista de la posició i velocitat de tots els avions (ara mateix està buida)
         private Stack<FlightPlanList> historialEstados = new Stack<FlightPlanList>();
@@ -63,6 +67,7 @@ namespace FlightSimulator
                 PictureBox pb = new PictureBox();
                 pb.Width = 60;
                 pb.Height = 60;
+                pb.Cursor = Cursors.Hand;
                 pb.SizeMode = PictureBoxSizeMode.StretchImage;
                 pb.BackColor = Color.Transparent;
                 pb.Image = originalImage;
@@ -84,6 +89,8 @@ namespace FlightSimulator
             ColocarAviones();
             ComprobarAlarmaConflicto();
             GestionarConflictoInicial();
+            totalConflictosDetectados = 0;
+            ActualizarBarraTiempo();
         }
 
         private void Mover_Click(object sender, EventArgs e)
@@ -95,9 +102,13 @@ namespace FlightSimulator
             }
             GuardarEstadoActual();
             listaVuelos.Move(tiempoCiclo);
+            tiempoSimulado += tiempoCiclo;
+            
             ColocarAviones();
             ComprobarAlarmaConflicto();
+            
             panelMap.Invalidate();
+            ActualizarBarraTiempo();
         }
         private void Avion_Click(object sender, EventArgs e)
         {
@@ -107,79 +118,209 @@ namespace FlightSimulator
             InformationForm info = new InformationForm(vuelo);
             info.ShowDialog();
         }
+
+        //IA
         private void panelMap_Paint(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            g.Clear(panelMap.BackColor);
-            Pen penCuadricula = new Pen(Color.FromArgb(210, 220, 235), 1);
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            g.Clear(Color.FromArgb(248, 250, 253)); // Fons blanc-blavós molt net
+
+            // 1. Quadrícula subtil de sector aeri + coordenades als marges
+            Pen penCuadricula = new Pen(Color.FromArgb(225, 232, 240), 1);
+            Font fontCoords = new Font("Segoe UI", 7.5f, FontStyle.Regular);
+            Brush brushCoords = new SolidBrush(Color.FromArgb(140, 155, 175));
+
             int xLinea = 0;
-            while (xLinea <= 800) { g.DrawLine(penCuadricula, xLinea, 0, xLinea, 700); xLinea = xLinea + 100; }
+            while (xLinea <= panelMap.Width)
+            {
+                g.DrawLine(penCuadricula, xLinea, 0, xLinea, panelMap.Height);
+                if (xLinea > 0 && xLinea < panelMap.Width)
+                    g.DrawString(xLinea.ToString(), fontCoords, brushCoords, xLinea + 3, 4);
+                xLinea += 100;
+            }
+
             int yLinea = 0;
-            while (yLinea <= 700) { g.DrawLine(penCuadricula, 0, yLinea, 800, yLinea); yLinea = yLinea + 100; }
+            while (yLinea <= panelMap.Height)
+            {
+                g.DrawLine(penCuadricula, 0, yLinea, panelMap.Width, yLinea);
+                if (yLinea > 0 && yLinea < panelMap.Height)
+                    g.DrawString(yLinea.ToString(), fontCoords, brushCoords, 4, yLinea + 3);
+                yLinea += 100;
+            }
             penCuadricula.Dispose();
+            fontCoords.Dispose();
+            brushCoords.Dispose();
 
-            Pen penTrayectoria = new Pen(Color.Blue, 2);
-            Pen penVerd = new Pen(Color.Green, 2);
-            Pen penVermell = new Pen(Color.Red, 2);
+            // 2. Pinzells per a rutes (discontínues), punts de destinació i seguretat
+            Pen penRutaPendiente = new Pen(Color.FromArgb(160, 180, 210), 1.5f);
+            penRutaPendiente.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash; // Línia discontínua per al tram pendent
 
+            Pen penRutaRecorrida = new Pen(Color.FromArgb(20, 45, 85), 2f); // Blau marí sòlid per al tram ja volat
+
+            Pen penVerdeBorde = new Pen(Color.FromArgb(25, 135, 84), 1.8f);
+            SolidBrush brushVerdeFondo = new SolidBrush(Color.FromArgb(28, 25, 135, 84)); // Cercle verd translúcid!
+
+            Pen penRojoBorde = new Pen(Color.FromArgb(220, 53, 69), 2.2f);
+            SolidBrush brushRojoFondo = new SolidBrush(Color.FromArgb(45, 220, 53, 69)); // Cercle vermell translúcid!
+
+            Font fontCallsign = new Font("Segoe UI", 8.5f, FontStyle.Bold);
+            Font fontInfo = new Font("Segoe UI", 7.5f, FontStyle.Regular);
+
+            string[] codigosAeropuertos = { "BCN", "MAD", "PMI", "AGP", "VLC", "BIO", "SVQ", "ALC" };
+            int indiceCodigo = 0;
+
+            int k = 0;
+            while (k < listaVuelos.DameNum())
+            {
+                FlightPlan v = listaVuelos.GetFlightPlan(k);
+                float origX = (float)v.GetInitialPosition().GetX();
+                float origY = (float)v.GetInitialPosition().GetY();
+                float destX = (float)v.GetFinalPosition().GetX();
+                float destY = (float)v.GetFinalPosition().GetY();
+
+                // Calculem l'angle de la ruta perquè la pista quedi alineada amb el vol!
+                float angulo = (float)(Math.Atan2(destY - origY, destX - origX) * (180.0 / Math.PI));
+
+                string iataOrigen = codigosAeropuertos[indiceCodigo % codigosAeropuertos.Length];
+                indiceCodigo++;
+                string iataDestino = codigosAeropuertos[indiceCodigo % codigosAeropuertos.Length];
+                indiceCodigo++;
+
+                DibujarAeropuerto(g, origX, origY, iataOrigen, angulo);
+                DibujarAeropuerto(g, destX, destY, iataDestino, angulo);
+
+                k++;
+            }
             int i = 0;
             while (i < listaVuelos.DameNum())
             {
                 FlightPlan vuelo = listaVuelos.GetFlightPlan(i);
 
-                // 1. Dibujar la línea de trayectoria
                 float origenX = (float)vuelo.GetInitialPosition().GetX();
                 float origenY = (float)vuelo.GetInitialPosition().GetY();
+                float actualX = (float)vuelo.GetCurrentPosition().GetX();
+                float actualY = (float)vuelo.GetCurrentPosition().GetY();
                 float finalX = (float)vuelo.GetFinalPosition().GetX();
                 float finalY = (float)vuelo.GetFinalPosition().GetY();
 
-                g.DrawLine(penTrayectoria, origenX, origenY, finalX, finalY);
+                // Tram ja recorregut (sòlid blau marí) i tram pendent (discontinu)
+                g.DrawLine(penRutaRecorrida, origenX, origenY, actualX, actualY);
+                g.DrawLine(penRutaPendiente, actualX, actualY, finalX, finalY);
 
-                //Comprobar si el vol té conflicte amb un altre vol de la llista
+                // Comprovar conflicte
                 bool conflicto = false;
                 int j = 0;
                 while (j < listaVuelos.DameNum())
                 {
-                    if (i != j) //no comparem un avió amb si mateix
+                    if (i != j && vuelo.Conflicto(listaVuelos.GetFlightPlan(j), distanciaSeguridad))
                     {
-                        FlightPlan otroVuelo = listaVuelos.GetFlightPlan(j);
-                        if (vuelo.Conflicto(otroVuelo, distanciaSeguridad))
-                        {
-                            conflicto = true;
-                            break;
-                        }
+                        conflicto = true;
+                        break;
                     }
                     j++;
                 }
 
-                // 3. Dibujar la elipse de seguridad alrededor de la posición actual, canviant el color depenent si estan en conflicte o no
-                Pen penActual;
+                // Zona de seguretat translúcida + vora nítida
+                float radio = (float)distanciaSeguridad;
                 if (conflicto)
                 {
-                    penActual = penVermell;
+                    g.FillEllipse(brushRojoFondo, actualX - radio, actualY - radio, radio * 2, radio * 2);
+                    g.DrawEllipse(penRojoBorde, actualX - radio, actualY - radio, radio * 2, radio * 2);
                 }
                 else
                 {
-                    penActual = penVerd;
+                    g.FillEllipse(brushVerdeFondo, actualX - radio, actualY - radio, radio * 2, radio * 2);
+                    g.DrawEllipse(penVerdeBorde, actualX - radio, actualY - radio, radio * 2, radio * 2);
                 }
-                float radio = (float)distanciaSeguridad;
-                float actualX = (float)vuelo.GetCurrentPosition().GetX();
-                float actualY = (float)vuelo.GetCurrentPosition().GetY();
 
-                g.DrawEllipse(penActual, actualX - radio, actualY - radio, radio * 2, radio * 2);
+                // Etiqueta de radar (Data Block) al costat de l'avió amb fons semitransparent
+                string linea1 = vuelo.GetId();
+                string linea2 = vuelo.GetVelocidad() + " kt";
+                float tagX = actualX + 22;
+                float tagY = actualY - 22;
 
-                // 3. Escribir el ID del vuelo encima
-                g.DrawString(vuelo.GetId(), this.Font, Brushes.Black, actualX, actualY - 20);
+                // Línia fina que uneix l'avió amb la seva etiqueta
+                g.DrawLine(Pens.Gray, actualX + 10, actualY - 10, tagX, tagY + 10);
+
+                // Caixeta blanca amb vora fina perquè el text no es trepitgi mai amb l'avió ni les línies
+                RectangleF rectTag = new RectangleF(tagX, tagY, 64, 30);
+                g.FillRectangle(new SolidBrush(Color.FromArgb(230, 255, 255, 255)), rectTag);
+                g.DrawRectangle(conflicto ? Pens.Crimson : Pens.LightSteelBlue, tagX, tagY, 64, 30);
+
+                g.DrawString(linea1, fontCallsign, conflicto ? Brushes.Crimson : Brushes.MidnightBlue, tagX + 4, tagY + 2);
+                g.DrawString(linea2, fontInfo, Brushes.DimGray, tagX + 4, tagY + 15);
 
                 i++;
             }
 
-            penTrayectoria.Dispose();
-            penVerd.Dispose();
-            penVermell.Dispose();
+            penRutaPendiente.Dispose();
+            penRutaRecorrida.Dispose();
+            penVerdeBorde.Dispose();
+            brushVerdeFondo.Dispose();
+            penRojoBorde.Dispose();
+            brushRojoFondo.Dispose();
+            fontCallsign.Dispose();
+            fontInfo.Dispose();
         }
+        private void DibujarAeropuerto(Graphics g, float x, float y, string codigoIATA, float anguloGrados)
+        {
+            // Guardem l'estat actual del llenç abans de rotar
+            System.Drawing.Drawing2D.GraphicsState estadoOriginal = g.Save();
 
+            // Movem l'origen al punt de l'aeroport i rotem la pista
+            g.TranslateTransform(x, y);
+            g.RotateTransform(anguloGrados);
+
+            float largoPista = 44f;
+            float anchoPista = 10f;
+
+            // 1. Asfalt de la pista (gris fosc aeronàutic amb vora blanca)
+            RectangleF rectPista = new RectangleF(-largoPista / 2f, -anchoPista / 2f, largoPista, anchoPista);
+            g.FillRectangle(new SolidBrush(Color.FromArgb(45, 55, 72)), rectPista);
+            g.DrawRectangle(Pens.White, -largoPista / 2f, -anchoPista / 2f, largoPista, anchoPista);
+
+            // 2. Marques dels llindars (ratlles blanques als extrems)
+            g.DrawLine(Pens.White, -largoPista / 2f + 3, -3, -largoPista / 2f + 3, 3);
+            g.DrawLine(Pens.White, largoPista / 2f - 3, -3, largoPista / 2f - 3, 3);
+
+            // 3. Línia central discontínua de la pista
+            Pen penCentro = new Pen(Color.White, 1f);
+            penCentro.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
+            g.DrawLine(penCentro, -largoPista / 2f + 6, 0, largoPista / 2f - 6, 0);
+            penCentro.Dispose();
+
+            // Restaurem la rotació perquè el text del codi IATA quedi sempre horitzontal
+            g.Restore(estadoOriginal);
+
+            // 4. Etiqueta amb el codi de l'aeroport (protegida perquè mai es talli als marges)
+            Font fontIATA = new Font("Segoe UI", 8f, FontStyle.Bold);
+            SizeF tamanoTexto = g.MeasureString(codigoIATA, fontIATA);
+
+            float tagX = x - (tamanoTexto.Width / 2f);
+            float tagY = y + 10f;
+
+            // Si s'apropa massa a l'esquerra (X = 0), la clavem a 4 píxels del marge
+            if (tagX < 4f)
+            {
+                tagX = 4f;
+            }
+            // Si s'apropa massa a la dreta, la tirem cap endins
+            if (tagX + tamanoTexto.Width + 6f > panelMap.Width)
+            {
+                tagX = panelMap.Width - tamanoTexto.Width - 6f;
+            }
+            // Si l'aeroport és molt abaix i el text surt per sota, el posem a sobre de la pista
+            if (tagY + tamanoTexto.Height + 2f > panelMap.Height)
+            {
+                tagY = y - tamanoTexto.Height - 12f;
+            }
+
+            g.FillRectangle(new SolidBrush(Color.FromArgb(20, 45, 85)), tagX - 3, tagY - 1, tamanoTexto.Width + 6, tamanoTexto.Height + 2);
+            g.DrawString(codigoIATA, fontIATA, Brushes.White, tagX, tagY);
+            fontIATA.Dispose();
+        }
         private void auto_Click(object sender, EventArgs e)
         {
 
@@ -192,13 +333,15 @@ namespace FlightSimulator
                 }
                 timer1.Start();
                 estado = 1;
-                auto.Text = "Parar";
+                auto.Text = "⏸ Parar";
+                auto.BackColor = Color.Crimson;
             }
             else
             {
                 timer1.Stop();
                 estado = 0;
-                auto.Text = "Automático";
+                auto.Text = "▶ Iniciar Automàtic";
+                auto.BackColor = Color.MidnightBlue;
             }
             panelMap.Invalidate();
             panelMap.Update();
@@ -218,9 +361,13 @@ namespace FlightSimulator
             {
                 GuardarEstadoActual();
                 listaVuelos.Move(tiempoCiclo);
+                tiempoSimulado += tiempoCiclo;
+                
                 ColocarAviones();
                 ComprobarAlarmaConflicto();
+                
                 panelMap.Invalidate();
+                ActualizarBarraTiempo();
             }
         }
 
@@ -250,9 +397,14 @@ namespace FlightSimulator
             auto.Text = "Automático";
 
             listaVuelos.Restart();
+
+            tiempoSimulado = 0;
+            ActualizarBarraTiempo();
             ColocarAviones();
             ComprobarAlarmaConflicto();
-
+            totalConflictosDetectados = 0;
+            totalCambiosVelocidad = 0;
+            resumenMostrado = false;
             historialEstados.Clear(); // Limpiar el historial al reiniciar la simulación
             listaCambios.Clear(); // Limpiar la lista de cambios al reiniciar la simulación
             panelMap.Invalidate();
@@ -306,7 +458,7 @@ namespace FlightSimulator
 
         private void panelMap_MouseMove(object sender, MouseEventArgs e)
         {
-            lblCoordenadas.Text = $"Coordenadas: ({e.X}, {e.Y})";
+            lblCoordenadas.Text = $"📍 Posició Radar: ({e.X}, {e.Y})";
         }
 
         private void ComprobarAlarmaConflicto()
@@ -326,13 +478,14 @@ namespace FlightSimulator
             }
             if (conflicte)
             {
-                lblEstadoAlarma.Text = "ALERTA: Conflicto detectado";
+                lblEstadoAlarma.Text = "⚠ ALERTA ATC: Conflicte Detectat";
                 lblEstadoAlarma.ForeColor = Color.Red;
+                totalConflictosDetectados++;
             }
             else
             {
-                lblEstadoAlarma.Text = "Sin Conflictos";
-                lblEstadoAlarma.ForeColor = Color.DarkGreen;
+                lblEstadoAlarma.Text = "● SISTEMA SEGUR: Sense Conflictes";
+                lblEstadoAlarma.ForeColor = Color.SeaGreen;
             }
         }
         // Devuelve true si se prevé un conflicto entre algún par de vuelos
@@ -493,6 +646,7 @@ namespace FlightSimulator
             int index = cmbVuelos.SelectedIndex;
             if (index >= 0 && index < listaVuelos.DameNum())
             {
+                totalCambiosVelocidad++;
                 GuardarEstadoActual();
                 FlightPlan vueloSeleccionado = listaVuelos.GetFlightPlan(index);
                 double velAnterior = vueloSeleccionado.GetVelocidad();
@@ -527,6 +681,11 @@ namespace FlightSimulator
                 {
                     aviones[i].Tag = listaVuelos.GetFlightPlan(i);
                     i++;
+                }
+                if (tiempoSimulado >= tiempoCiclo)
+                {
+                    tiempoSimulado -= tiempoCiclo;
+                    ActualizarBarraTiempo();
                 }
 
                 //Actualitzem per si ha canviat la velocitat
@@ -621,6 +780,44 @@ namespace FlightSimulator
                 MessageBox.Show("Informe guardado correctamente.");
             }
         }
-    } 
+
+        private void ActualizarBarraTiempo()
+        {
+            int enVuelo = 0;
+            int total = listaVuelos.DameNum();
+            int i = 0;
+            while (i < total)
+            {
+                if (!listaVuelos.GetFlightPlan(i).HasArrived())
+                {
+                    enVuelo++;
+                }
+                i++;
+            }
+
+            lblTiempoVuelos.Text = "⏱ Temps: " + tiempoSimulado + "s   |   ✈ En vol: " + enVuelo + "/" + total;
+            
+
+            // Quan tots els avions han arribat al destí (enVuelo == 0) i encara no hem ensenyat el resum
+            if (total > 0 && enVuelo == 0 && !resumenMostrado)
+            {
+                resumenMostrado = true;
+                timer1.Stop(); // Aturem el mode automàtic si estava en marxa
+                auto.Text = "▶  Iniciar Automàtic";
+                auto.BackColor = Color.SeaGreen;
+
+                ResumenSimulacionForm ventanaResumen = new ResumenSimulacionForm(
+                    tiempoSimulado,
+                    total,
+                    totalConflictosDetectados,
+                    totalCambiosVelocidad
+                );
+                ventanaResumen.ShowDialog();
+            }
+
+        }
+
+
+    }
 }
  

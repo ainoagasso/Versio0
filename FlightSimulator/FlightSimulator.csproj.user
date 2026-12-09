@@ -28,6 +28,9 @@
     <Compile Update="Registre.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="ResumenSimulacionForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="SimulationForm.cs">
       <SubType>Form</SubType>
     </Compile>
