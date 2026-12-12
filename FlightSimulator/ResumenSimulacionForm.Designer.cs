@@ -29,10 +29,10 @@
         private void InitializeComponent()
         {
             panel1 = new Panel();
-            lblTitulo = new Label();
-            lblNotaFinal = new Label();
-            lblStats = new Label();
             btnCerrar = new Button();
+            lblStats = new Label();
+            lblNotaFinal = new Label();
+            lblTitulo = new Label();
             panel1.SuspendLayout();
             SuspendLayout();
             // 
@@ -49,40 +49,6 @@
             panel1.Size = new Size(380, 331);
             panel1.TabIndex = 0;
             // 
-            // lblTitulo
-            // 
-            lblTitulo.AutoSize = true;
-            lblTitulo.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblTitulo.ForeColor = Color.MidnightBlue;
-            lblTitulo.Location = new Point(49, 18);
-            lblTitulo.Name = "lblTitulo";
-            lblTitulo.Size = new Size(285, 28);
-            lblTitulo.TabIndex = 0;
-            lblTitulo.Text = "RESUM OPERATIU DEL TORN";
-            lblTitulo.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // lblNotaFinal
-            // 
-            lblNotaFinal.AutoSize = true;
-            lblNotaFinal.Font = new Font("Segoe UI", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblNotaFinal.ForeColor = Color.SeaGreen;
-            lblNotaFinal.Location = new Point(37, 74);
-            lblNotaFinal.Name = "lblNotaFinal";
-            lblNotaFinal.Size = new Size(307, 31);
-            lblNotaFinal.TabIndex = 1;
-            lblNotaFinal.Text = "QUALIFICACIÓ: EXCEL·LENT";
-            lblNotaFinal.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // lblStats
-            // 
-            lblStats.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblStats.ForeColor = Color.DimGray;
-            lblStats.Location = new Point(17, 118);
-            lblStats.Name = "lblStats";
-            lblStats.Size = new Size(340, 140);
-            lblStats.TabIndex = 2;
-            lblStats.Text = "label2";
-            // 
             // btnCerrar
             // 
             btnCerrar.BackColor = Color.MidnightBlue;
@@ -95,6 +61,41 @@
             btnCerrar.TabIndex = 3;
             btnCerrar.Text = "Tancar Resum";
             btnCerrar.UseVisualStyleBackColor = false;
+            btnCerrar.Click += btnCerrar_Click_1;
+            // 
+            // lblStats
+            // 
+            lblStats.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblStats.ForeColor = Color.DimGray;
+            lblStats.Location = new Point(17, 118);
+            lblStats.Name = "lblStats";
+            lblStats.Size = new Size(340, 140);
+            lblStats.TabIndex = 2;
+            lblStats.Text = "label2";
+            // 
+            // lblNotaFinal
+            // 
+            lblNotaFinal.AutoSize = true;
+            lblNotaFinal.Font = new Font("Segoe UI", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblNotaFinal.ForeColor = Color.SeaGreen;
+            lblNotaFinal.Location = new Point(37, 67);
+            lblNotaFinal.Name = "lblNotaFinal";
+            lblNotaFinal.Size = new Size(307, 31);
+            lblNotaFinal.TabIndex = 1;
+            lblNotaFinal.Text = "QUALIFICACIÓ: EXCEL·LENT";
+            lblNotaFinal.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // lblTitulo
+            // 
+            lblTitulo.AutoSize = true;
+            lblTitulo.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblTitulo.ForeColor = Color.MidnightBlue;
+            lblTitulo.Location = new Point(49, 18);
+            lblTitulo.Name = "lblTitulo";
+            lblTitulo.Size = new Size(285, 28);
+            lblTitulo.TabIndex = 0;
+            lblTitulo.Text = "RESUM OPERATIU DEL TORN";
+            lblTitulo.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // ResumenSimulacionForm
             // 

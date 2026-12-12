@@ -111,7 +111,7 @@ namespace FlightLib
             object r = cmd.ExecuteScalar();
             if (r == null)
             {
-                return "";
+                return "No està en la base de dades";
             }
             return Convert.ToString(r);
         }
@@ -122,7 +122,7 @@ namespace FlightLib
             object r = cmd.ExecuteScalar();
             if (r == null)
             {
-                return "";
+                return "No està en la base de dades";
             }
             return Convert.ToString(r);
         }

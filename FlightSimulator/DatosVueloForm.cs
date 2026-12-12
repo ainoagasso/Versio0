@@ -50,19 +50,42 @@ namespace FlightSimulator
 
         private void tabladatos_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0 || e.RowIndex >= this.listaVuelos.DameNum())
-            {
-                return;
-            }
-            FlightPlan seleccionado = this.listaVuelos.GetFlightPlan(e.RowIndex);
+            if (e.RowIndex < 0) return;
 
-            DistanciaForm form = new DistanciaForm(seleccionado, this.listaVuelos);
-            form.ShowDialog();
+            FlightPlan vueloSeleccionado = listaVuelos.GetFlightPlan(e.RowIndex);
+            lblTituloDistancias.Text = "📏 DISTÀNCIES DE SEPARACIÓ DES DE " + vueloSeleccionado.GetId() + " (" + vueloSeleccionado.GetCompany() + ")";
+
+            string texto = "";
+            int i = 0;
+            while (i < listaVuelos.DameNum())
+            {
+                if (i != e.RowIndex)
+                {
+                    FlightPlan otroVuelo = listaVuelos.GetFlightPlan(i);
+                    
+                    double dist = vueloSeleccionado.GetCurrentPosition().Distancia(otroVuelo.GetCurrentPosition());
+
+                    texto += "• Respecte a " + otroVuelo.GetId() + " (" + otroVuelo.GetCompany() + "):   " + Math.Round(dist, 2) + " unitats\n";
+                }
+                i++;
+            }
+
+            if (texto == "")
+            {
+                texto = "No hi ha altres vols actius al sector.";
+            }
+
+            lblDetalleDistancias.Text = texto;
         }
 
         private void DatosVueloForm_Load(object sender, EventArgs e)
         {
+            tabladatos.Cursor = Cursors.Hand;
 
+            if (tabladatos.Rows.Count > 0)
+            {
+                tabladatos_CellClick(tabladatos, new DataGridViewCellEventArgs(0, 0));
+            }
         }
     }
 }

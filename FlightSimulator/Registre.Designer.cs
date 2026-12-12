@@ -65,9 +65,9 @@
             labelUsuari.Location = new Point(31, 39);
             labelUsuari.Margin = new Padding(2, 0, 2, 0);
             labelUsuari.Name = "labelUsuari";
-            labelUsuari.Size = new Size(78, 20);
+            labelUsuari.Size = new Size(53, 20);
             labelUsuari.TabIndex = 2;
-            labelUsuari.Text = "Username:";
+            labelUsuari.Text = "Usuari:";
             // 
             // labelContra
             // 

@@ -50,6 +50,9 @@ namespace FlightSimulator
             {
                 MessageBox.Show("Companyia afegida.");
                 MostrarCompanyies();
+                txtNom.Text = "";
+                txtTelefon.Text = "";
+                txtEmail.Text = "";
             }
             else if (r == 1)
             {
@@ -62,19 +65,55 @@ namespace FlightSimulator
         }
         private void btnEliminar_Click(object sender, EventArgs e)
         {
-            int r = bd.EliminarCompania(txtNom.Text);
-            if (r == 0)
+            string nomAEliminar = "";
+
+            // 1. Si hi ha una fila seleccionada a la taula, agafem el nom de la primera columna (Nom)
+            if (tablaCompanyies.SelectedRows.Count > 0)
             {
-                MessageBox.Show("Companyia eliminada.");
-                MostrarCompanyies();
+                nomAEliminar = tablaCompanyies.SelectedRows[0].Cells[0].Value.ToString();
             }
-            else if (r == 1)
+            // 2. Si només hi ha una cel·la clicada però no la fila sencera
+            else if (tablaCompanyies.CurrentRow != null)
             {
-                MessageBox.Show("Aquesta companyia no existeix.");
+                nomAEliminar = tablaCompanyies.CurrentRow.Cells[0].Value.ToString();
             }
-            else
+            // 3. Com a alternativa, si l'usuari ho ha escrit al quadre de text
+            else if (txtNom.Text.Trim() != "")
             {
-                MessageBox.Show("Error de base de dades.");
+                nomAEliminar = txtNom.Text.Trim();
+            }
+
+            if (nomAEliminar == "")
+            {
+                MessageBox.Show("Selecciona una companyia de la taula per eliminar-la.");
+                return;
+            }
+
+            // Demanem confirmació abans d'esborrar
+            DialogResult resp = MessageBox.Show(
+                "Segur que vols eliminar " + nomAEliminar + " de la base de dades?",
+                "Confirmar eliminació",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (resp == DialogResult.Yes)
+            {
+                int r=bd.EliminarCompania(nomAEliminar); 
+                
+
+                if (r==0)
+                {
+                    MessageBox.Show("Companyia eliminada correctament.");
+                    MostrarCompanyies(); 
+                }
+                else if (r==1)
+                {
+                    MessageBox.Show("Aquesta companyia no existeix.");
+                }
+                else
+                {
+                    MessageBox.Show("Error de base de dades.");
+                }
             }
         }
         private void label1_Click(object sender, EventArgs e)
@@ -86,6 +125,11 @@ namespace FlightSimulator
         {
             bd.Iniciar();
             MostrarCompanyies();
+            tablaCompanyies.EnableHeadersVisualStyles = false;
+            tablaCompanyies.ColumnHeadersDefaultCellStyle.BackColor = Color.MidnightBlue;
+            tablaCompanyies.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            tablaCompanyies.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+            tablaCompanyies.ColumnHeadersHeight = 32;
         }
     }
 }

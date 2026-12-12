@@ -24,6 +24,8 @@ namespace FlightSimulator
         private Stack<FlightPlanList> historialEstados = new Stack<FlightPlanList>();
 
         int estado = 0; // 0 = parado, 1 = en ejecución
+        private bool enConflictoActualmente = false;
+        private bool gestionandoConflictos = false;
         private double distanciaSeguridad;
 
         public SimulationForm(FlightPlanList lista, double tiempoCiclo, double distanciaSeguridad)
@@ -106,7 +108,13 @@ namespace FlightSimulator
             
             ColocarAviones();
             ComprobarAlarmaConflicto();
-            
+            bool conflictoAhora = HayConflictoActual();
+            if (conflictoAhora && !enConflictoActualmente)
+            {
+                totalConflictosDetectados++;
+            }
+            enConflictoActualmente = conflictoAhora;
+
             panelMap.Invalidate();
             ActualizarBarraTiempo();
         }
@@ -354,7 +362,7 @@ namespace FlightSimulator
             {
                 timer1.Stop();
                 estado = 0;
-                auto.Text = "Automático";
+                auto.Text = "Automàtic";
                 MessageBox.Show("Tots els vols han arribat a la seva destinació.");
             }
             else
@@ -365,7 +373,13 @@ namespace FlightSimulator
                 
                 ColocarAviones();
                 ComprobarAlarmaConflicto();
-                
+                bool conflictoAhora = HayConflictoActual();
+                if (conflictoAhora && !enConflictoActualmente)
+                {
+                    totalConflictosDetectados++;
+                }
+                enConflictoActualmente = conflictoAhora;
+
                 panelMap.Invalidate();
                 ActualizarBarraTiempo();
             }
@@ -382,11 +396,11 @@ namespace FlightSimulator
         {
             if (HayConflictoPrevisto())
             {
-                MessageBox.Show("Se prevé un conflicto.");
+                GestionarConflictoInicial();
             }
             else
             {
-                MessageBox.Show("No se prevén conflictos.");
+                MessageBox.Show("No es preveuen conflictes.");
             }
         }
 
@@ -394,7 +408,7 @@ namespace FlightSimulator
         {
             timer1.Stop();
             estado = 0;
-            auto.Text = "Automático";
+            auto.Text = "Automàtic";
 
             listaVuelos.Restart();
 
@@ -405,6 +419,7 @@ namespace FlightSimulator
             totalConflictosDetectados = 0;
             totalCambiosVelocidad = 0;
             resumenMostrado = false;
+            enConflictoActualmente = false;
             historialEstados.Clear(); // Limpiar el historial al reiniciar la simulación
             listaCambios.Clear(); // Limpiar la lista de cambios al reiniciar la simulación
             panelMap.Invalidate();
@@ -461,26 +476,29 @@ namespace FlightSimulator
             lblCoordenadas.Text = $"📍 Posició Radar: ({e.X}, {e.Y})";
         }
 
-        private void ComprobarAlarmaConflicto()
+        private bool HayConflictoActual()
         {
-            bool conflicte = false;
             for (int i = 0; i < listaVuelos.DameNum(); i++)
             {
                 for (int j = i + 1; j < listaVuelos.DameNum(); j++)
                 {
                     if (listaVuelos.GetFlightPlan(i).Conflicto(listaVuelos.GetFlightPlan(j), distanciaSeguridad))
                     {
-                        conflicte = true;
-                        break;
+                        return true;
                     }
                 }
-                if (conflicte) break;
             }
+            return false;
+        }
+
+        private void ComprobarAlarmaConflicto()
+        {
+            bool conflicte = HayConflictoActual();
+
             if (conflicte)
             {
                 lblEstadoAlarma.Text = "⚠ ALERTA ATC: Conflicte Detectat";
                 lblEstadoAlarma.ForeColor = Color.Red;
-                totalConflictosDetectados++;
             }
             else
             {
@@ -507,67 +525,106 @@ namespace FlightSimulator
         //IA
         private void GestionarConflictoInicial()
         {
-            int i = 0;
-            while (i < listaVuelos.DameNum())
+            if (gestionandoConflictos) return; // Evita que s'executi dos cops alhora
+            gestionandoConflictos = true;
+
+            try
             {
-                bool conflictoResuelto = false;
-                int j = i + 1;
-                while (j < listaVuelos.DameNum())
+                // Guardem parells que l'usuari ja ha rebutjat perquè no torni a preguntar pel mateix
+                List<string> paresIgnorados = new List<string>();
+
+                int i = 0;
+                while (i < listaVuelos.DameNum())
                 {
-                    FlightPlan vuelo1 = listaVuelos.GetFlightPlan(i);
-                    FlightPlan vuelo2 = listaVuelos.GetFlightPlan(j);
+                    bool conflictoResuelto = false;
+                    int j = i + 1;
 
-                    if (vuelo1.PredecirConflicto(vuelo1, vuelo2, distanciaSeguridad))
+                    while (j < listaVuelos.DameNum())
                     {
-                        double velocidadOriginal = vuelo2.GetVelocidad();
-                        double velocidadRecomendada = BuscarVelocidadSinConflicto(j); //busquem una velocitat que no xoqui amb cap avió de la llista
+                        FlightPlan vuelo1 = listaVuelos.GetFlightPlan(i);
+                        FlightPlan vuelo2 = listaVuelos.GetFlightPlan(j);
 
-                        if (velocidadRecomendada > 0)
+                        // Si algun dels dos ja ha arribat al destí, no hi ha conflicte futur real
+                        if (vuelo1.HasArrived() || vuelo2.HasArrived())
                         {
-                            string mensaje = "Se prevé un conflicto entre " + vuelo1.GetId() + " y " + vuelo2.GetId() + ".\n\n" +
-                                             "Recomendación: Cambiar la velocidad de " + vuelo2.GetId() +
-                                             " de " + velocidadOriginal + " a " + velocidadRecomendada + ".\n\n" +
-                                             "¿Deseas aplicar este cambio antes de iniciar?";
+                            j++;
+                            continue;
+                        }
 
-                            DialogResult respuesta = MessageBox.Show(mensaje, "Conflicto previsto", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                        string clavePar = vuelo1.GetId() + "-" + vuelo2.GetId();
 
-                            if (respuesta == DialogResult.Yes)
+                        if (!paresIgnorados.Contains(clavePar) && vuelo1.PredecirConflicto(vuelo1, vuelo2, distanciaSeguridad))
+                        {
+                            // Intentem buscar velocitat segura primer per a vuelo2, i si no n'hi ha, per a vuelo1
+                            int indiceAModificar = j;
+                            FlightPlan vueloAModificar = vuelo2;
+                            double velocidadRecomendada = BuscarVelocidadSinConflicto(j);
+
+                            if (velocidadRecomendada <= 0)
                             {
-                                vuelo2.SetVelocidad(velocidadRecomendada);
-                                listaCambios.Add(new VelocityChange(vuelo2.GetId(), vuelo2.GetCompany(), velocidadOriginal, velocidadRecomendada, "Resolución conflicto inicial"));
+                                indiceAModificar = i;
+                                vueloAModificar = vuelo1;
+                                velocidadRecomendada = BuscarVelocidadSinConflicto(i);
+                            }
 
-                                // Si el vuelo modificado es el que está seleccionado en el ComboBox, actualizamos el NumericUpDown
-                                if (cmbVuelos.SelectedIndex == j)
+                            if (velocidadRecomendada > 0)
+                            {
+                                double velocidadOriginal = vueloAModificar.GetVelocidad();
+                                string mensaje = "Es preveu un conflicte entre " + vuelo1.GetId() + " i " + vuelo2.GetId() + ".\n\n" +
+                                                 "Recomanació: Canviar la velocitat de " + vueloAModificar.GetId() +
+                                                 " de " + velocidadOriginal + " a " + velocidadRecomendada + " kt.\n\n" +
+                                                 "Vols aplicar aquest canvi?";
+
+                                DialogResult respuesta = MessageBox.Show(mensaje, "Conflicte previst", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+                                if (respuesta == DialogResult.Yes)
                                 {
-                                    cargandoVelocidad = true;
-                                    numVelocidad.Value = (decimal)velocidadRecomendada;
-                                    cargandoVelocidad = false;
+                                    vueloAModificar.SetVelocidad(velocidadRecomendada);
+                                    totalCambiosVelocidad++;
+                                    listaCambios.Add(new VelocityChange(vueloAModificar.GetId(), vueloAModificar.GetCompany(), velocidadOriginal, velocidadRecomendada, "Resolució automàtica de conflicte"));
+
+                                    if (cmbVuelos.SelectedIndex == indiceAModificar)
+                                    {
+                                        cargandoVelocidad = true;
+                                        numVelocidad.Value = (decimal)velocidadRecomendada;
+                                        cargandoVelocidad = false;
+                                    }
+
+                                    ComprobarAlarmaConflicto();
+                                    panelMap.Invalidate();
+
+                                    conflictoResuelto = true;
+                                    break;
                                 }
-
-                                ComprobarAlarmaConflicto();
-                                panelMap.Invalidate();
-
-                                conflictoResuelto = true; //marquem que hem resolt el conflicte per tornar a revisar tota la llista des de 0
-                                break;
+                                else
+                                {
+                                    // Si l'usuari diu que NO, apuntem aquest parell perquè no el torni a preguntar
+                                    paresIgnorados.Add(clavePar);
+                                }
+                            }
+                            else
+                            {
+                                paresIgnorados.Add(clavePar);
+                                MessageBox.Show("Es preveu un conflicte entre " + vuelo1.GetId() + " i " + vuelo2.GetId() +
+                                                ", però no s'ha trobat cap velocitat segura automàtica.");
                             }
                         }
-                        else
-                        {
-                            MessageBox.Show("Se prevé un conflicto entre " + vuelo1.GetId() + " y " + vuelo2.GetId() +
-                                            ", pero no se ha encontrado una velocidad segura automática.");
-                        }
+                        j++;
                     }
-                    j++;
+
+                    if (conflictoResuelto)
+                    {
+                        i = 0; // Tornem a revisar des de l'inici només si s'ha canviat una velocitat
+                    }
+                    else
+                    {
+                        i++;
+                    }
                 }
-                //si l'usuari accepta el canvi de velocitat, tornem a començar la comprovació de conflictes des del principi, ja que potser ara hi ha un altre conflicte amb el nou canvi de velocitat
-                if (conflictoResuelto)
-                {
-                    i = 0;
-                }
-                else
-                {
-                    i++;
-                }
+            }
+            finally
+            {
+                gestionandoConflictos = false;
             }
         }
 
@@ -578,7 +635,7 @@ namespace FlightSimulator
             int k = 0;
             while (k < listaVuelos.DameNum())
             {
-                if (k != indiceVuelo)
+                if (k != indiceVuelo && !listaVuelos.GetFlightPlan(k).HasArrived())
                 {
                     FlightPlan otroVuelo = listaVuelos.GetFlightPlan(k);
                     if (vueloActual.PredecirConflicto(vueloActual, otroVuelo, distanciaSeguridad))
@@ -653,7 +710,7 @@ namespace FlightSimulator
                 double velNueva = (double)numVelocidad.Value;
 
                 vueloSeleccionado.SetVelocidad(velNueva);
-                listaCambios.Add(new VelocityChange(vueloSeleccionado.GetId(), vueloSeleccionado.GetCompany(), velAnterior, velNueva, "Cambio manual de velocidad"));
+                listaCambios.Add(new VelocityChange(vueloSeleccionado.GetId(), vueloSeleccionado.GetCompany(), velAnterior, velNueva, "Canvi manual de velocitat"));
 
                 ComprobarAlarmaConflicto();
                 panelMap.Invalidate();
@@ -711,7 +768,7 @@ namespace FlightSimulator
         {
             timer1.Stop(); //parem la simulació mentre guardem
             estado = 0;
-            auto.Text = "Automático";
+            auto.Text = "Automàtic";
             SaveFileDialog saveFileDialog = new SaveFileDialog();
             saveFileDialog.Filter = "Ficheros de texto (*.txt)|*.txt";
             if (saveFileDialog.ShowDialog() == DialogResult.OK)
@@ -719,12 +776,12 @@ namespace FlightSimulator
                 int resultado = listaVuelos.GuardarFichero(saveFileDialog.FileName);
                 if (resultado == 0)
                 {
-                    MessageBox.Show("Fichero guardado correctamente.");
+                    MessageBox.Show("Fitxer guardat correctament.");
                     this.Close();
                 }
                 else
                 {
-                    MessageBox.Show("Error al guardar el fichero.");
+                    MessageBox.Show("Error al guardar el fitxer.");
                 }
 
             }
@@ -734,7 +791,7 @@ namespace FlightSimulator
         {
             if (listaCambios.Count == 0)
             {
-                MessageBox.Show("No se han realizado cambios de velocidad todavía.");
+                MessageBox.Show("Encara no s'han realitzat canvis de velocitat.");
                 return;
             }
 
@@ -749,8 +806,8 @@ namespace FlightSimulator
 
                 using (System.IO.StreamWriter sw = new System.IO.StreamWriter(saveDialog.FileName))
                 {
-                    sw.WriteLine("INFORME DE CAMBIOS DE VELOCIDAD");
-                    sw.WriteLine("Fecha de emisión: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss"));
+                    sw.WriteLine("INFORME DE CANVIS DE VELOCITAT");
+                    sw.WriteLine("Data d'emisió: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss"));
                     sw.WriteLine("===============================");
                     sw.WriteLine();
 
@@ -762,22 +819,22 @@ namespace FlightSimulator
                         string telefon = db.GetTelefon(cambio.Company);
                         string email = db.GetEmail(cambio.Company);
 
-                        if (telefon == "") telefon = "No registrado en la base de datos";
-                        if (email == "") email = "No registrado en la base de datos";
+                        if (telefon == "") telefon = "No registrat en la base de dades";
+                        if (email == "") email = "No registrat en la base de dades";
 
-                        sw.WriteLine("[" + cambio.Hora + "] Vuelo: " + cambio.IdVuelo);
-                        sw.WriteLine("Compañía: " + cambio.Company);
-                        sw.WriteLine("Teléfono: " + telefon);
+                        sw.WriteLine("[" + cambio.Hora + "] Vol: " + cambio.IdVuelo);
+                        sw.WriteLine("Companyia: " + cambio.Company);
+                        sw.WriteLine("Telèfon: " + telefon);
                         sw.WriteLine("Email: " + email);
-                        sw.WriteLine("Cambio: Velocidad de " + cambio.VelocidadAnterior + " a " + cambio.VelocidadNueva);
-                        sw.WriteLine("Motivo: " + cambio.Motivo);
+                        sw.WriteLine("Canvi: Velocitat de " + cambio.VelocidadAnterior + " a " + cambio.VelocidadNueva);
+                        sw.WriteLine("Motiu: " + cambio.Motivo);
                         sw.WriteLine("-------------------------------");
 
                         i++;
                     }
                 }
                 db.Cerrar();
-                MessageBox.Show("Informe guardado correctamente.");
+                MessageBox.Show("Informe guardat correctament.");
             }
         }
 

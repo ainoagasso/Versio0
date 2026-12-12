@@ -357,7 +357,7 @@
             Controls.Add(labelAlarma);
             Controls.Add(panelMap);
             Name = "SimulationForm";
-            Text = "SimulationForm";
+            Text = "Flight Simulator";
             Load += SimulationForm_Load;
             ((System.ComponentModel.ISupportInitialize)numVelocidad).EndInit();
             panel1.ResumeLayout(false);
